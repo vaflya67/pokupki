@@ -1308,3 +1308,36 @@ html[data-theme="dark"] {
 .add-form:focus-within { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18), 0 0 0 2px var(--c, var(--accent)); }
 .add-form__input { background: transparent; box-shadow: none; border: none; padding: 12px 10px; }
 .add-form__btn { width: 50px; height: 50px; border-radius: 18px; }
+
+/* =====================================================
+   Размер шрифта (кнопка «Аа»): обычный / крупный / очень крупный.
+   Все шрифты в rem — растут от размера html. Кнопки и галочки
+   увеличиваем отдельно, чтобы было легче попадать пальцем.
+   ===================================================== */
+html[data-size="l"] { font-size: 118%; }
+html[data-size="xl"] { font-size: 136%; }
+
+.band .size-btn { font-weight: 900; font-size: 0.95rem; color: #fff; font-family: inherit; }
+.band__btns { flex-wrap: wrap; }
+.sync-note { margin-left: 6px; font-size: 0.75rem; font-weight: 700; color: #ffd98a; }
+
+.size-pick { display: flex; align-items: center; gap: 12px; text-align: left; }
+.size-pick span { font-weight: 900; width: 64px; flex-shrink: 0; }
+.size-pick--on { box-shadow: inset 0 0 0 2.5px var(--accent); }
+
+html[data-size="l"] .check { width: 36px; height: 36px; font-size: 1.05rem; border-width: 3px; }
+html[data-size="xl"] .check { width: 44px; height: 44px; font-size: 1.2rem; border-width: 3.5px; }
+html[data-size="l"] .row__panel { min-height: 68px; gap: 14px; }
+html[data-size="xl"] .row__panel { min-height: 80px; gap: 16px; padding-left: 16px; }
+html[data-size="l"] .stepper__btn { width: 44px; height: 44px; }
+html[data-size="xl"] .stepper__btn { width: 52px; height: 52px; }
+html[data-size="l"] .band .theme-btn,
+html[data-size="l"] .band .sync-share { min-height: 46px; }
+html[data-size="l"] .band .theme-btn { width: 46px; height: 46px; }
+html[data-size="xl"] .band .theme-btn,
+html[data-size="xl"] .band .sync-share { min-height: 52px; }
+html[data-size="xl"] .band .theme-btn { width: 52px; height: 52px; }
+html[data-size="l"] .add-form__btn { width: 62px; height: 62px; }
+html[data-size="xl"] .add-form__btn { width: 70px; height: 70px; }
+html[data-size="l"] .row__bg-icon { width: 36px; height: 36px; }
+html[data-size="xl"] .row__bg-icon { width: 42px; height: 42px; }

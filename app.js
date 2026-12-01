@@ -26,6 +26,7 @@ const HINT_KEY = "spisok-pokupok-swipe-hint-v2";
 const DEVICE_KEY = "spisok-pokupok-device";
 const NAME_KEY = "spisok-pokupok-name";
 const NOTIFY_KEY = "spisok-pokupok-notify";
+const SIZE_KEY = "spisok-pokupok-size";
 const VAPID_KEY = "BClrRmY3AimUoMbbK5kAmafUVEe_2HuXcMH4TC40raMJ_yoYwIAAh77UQOsL-pN5u8SBup2Np-uSUjie1U1skeQ";
 const SWIPE_THRESHOLD = 80;
 const ANIM_MS = 260;
@@ -36,6 +37,22 @@ const CATEGORIES = [
   { id: "cats", label: "Коты", emoji: "🐱" },
   { id: "other", label: "Другое", emoji: "📦" },
 ];
+
+/* Списки с другими подписями (у родителей — собаки и кот, поэтому «Животные») */
+const PETS_LISTS = ["KNVYA6"]; // список родителей
+const PET_LABELS = {
+  cats: { label: "Коты", emoji: "🐱", happy: "Коты довольны 😺" },
+  pets: { label: "Животные", emoji: "🐾", happy: "Все довольны 😊" },
+};
+let happyText = PET_LABELS.cats.happy;
+
+function applyListProfile(code) {
+  const p = PETS_LISTS.includes(code) ? PET_LABELS.pets : PET_LABELS.cats;
+  const cat = CATEGORIES.find((c) => c.id === "cats");
+  cat.label = p.label;
+  cat.emoji = p.emoji;
+  happyText = p.happy;
+}
 
 const LEGACY_CATEGORY = {
   dairy: "food",
@@ -55,7 +72,9 @@ const AUTO_CATEGORY = {
   картошка: "food", лук: "food", морковь: "food", помидор: "food", огурец: "food",
   банан: "food", яблок: "food", фарш: "food", колбаса: "food",
   корм: "cats", кошач: "cats", кот: "cats", кота: "cats", наполнитель: "cats",
-  лакомств: "cats",
+  лакомств: "cats", собак: "cats", собач: "cats", пёс: "cats", псу: "cats",
+  щенк: "cats", ошейник: "cats", поводок: "cats", намордник: "cats", когтеточк: "cats",
+  ветеринар: "cats", глист: "cats", блох: "cats",
   вода: "household", соль: "household", сахар: "household", мыло: "household",
   шампунь: "household", порошок: "household", туалетн: "household", салфет: "household",
   губк: "household", мусорн: "household",
@@ -236,6 +255,38 @@ function setSyncStatus(status) {
   syncDot.className = "sync-dot sync-dot--" + status;
   const labels = { live: "Онлайн", offline: "Офлайн", wait: "Подключение…" };
   syncDot.title = labels[status] || status;
+  const note = $("syncNote");
+  if (note) note.textContent = status === "offline" ? "без интернета · всё сохранится" : "";
+}
+
+/* ---------- размер шрифта ---------- */
+
+const SIZES = [
+  { id: "m", label: "Обычный" },
+  { id: "l", label: "Крупный" },
+  { id: "xl", label: "Очень крупный" },
+];
+
+function applySize(id) {
+  if (!SIZES.some((x) => x.id === id)) id = "m";
+  document.documentElement.dataset.size = id;
+  localStorage.setItem(SIZE_KEY, id);
+  document.querySelectorAll("[data-size-pick]").forEach((b) => {
+    b.classList.toggle("size-pick--on", b.dataset.sizePick === id);
+  });
+  syncBottomPadding();
+}
+
+function initSize() {
+  applySize(localStorage.getItem(SIZE_KEY) || "m");
+}
+
+function openSizeSheet() {
+  $("sizeSheet").hidden = false;
+}
+
+function closeSizeSheet() {
+  $("sizeSheet").hidden = true;
 }
 
 function initTheme() {
@@ -246,7 +297,7 @@ function initTheme() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+  themeBtn.innerHTML = theme === "dark" ? "<span>☀️</span> Светлая тема" : "<span>🌙</span> Тёмная тема";
   themeBtn.setAttribute("aria-label", theme === "dark" ? "Светлая тема" : "Тёмная тема");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = theme === "dark" ? "#123f34" : "#1a5c4b";
@@ -268,28 +319,38 @@ function itemsRef() {
   return collection(db, "lists", listCode, "items");
 }
 
+/* Запись сразу ложится в память телефона (и сразу видна в списке),
+   а на сервер уходит, когда есть интернет. Поэтому не ждём сервер —
+   иначе без интернета кнопки «зависали» до появления сети. */
+function background(promise) {
+  promise.catch((err) => {
+    console.error(err);
+    showToast("Ошибка синхронизации");
+  });
+}
+
 async function persistItem(item) {
-  await setDoc(doc(itemsRef(), item.id), item);
+  background(setDoc(doc(itemsRef(), item.id), item));
 }
 
 async function patchItem(id, data) {
-  await updateDoc(doc(itemsRef(), id), data);
+  background(updateDoc(doc(itemsRef(), id), data));
 }
 
 async function dropItem(id) {
-  await deleteDoc(doc(itemsRef(), id));
+  background(deleteDoc(doc(itemsRef(), id)));
 }
 
 async function batchDelete(ids) {
   const batch = writeBatch(db);
   ids.forEach((id) => batch.delete(doc(itemsRef(), id)));
-  await batch.commit();
+  background(batch.commit());
 }
 
 async function batchRestore(list) {
   const batch = writeBatch(db);
   list.forEach((item) => batch.set(doc(itemsRef(), item.id), { ...item, restoredAt: Date.now() }));
-  await batch.commit();
+  background(batch.commit());
 }
 
 /* ---------- actions ---------- */
@@ -710,13 +771,13 @@ function render() {
     emptyText.textContent = "Добавь сюда что-нибудь или открой «Все».";
   } else if (selectedCategory !== "all" && !need.length) {
     emptyTitle.textContent = "Тут всё куплено!";
-    emptyText.textContent = "Коты довольны 😺";
+    emptyText.textContent = happyText;
   } else if (total === 0) {
     emptyTitle.textContent = "Пока пусто";
     emptyText.textContent = "Добавь что-нибудь — второй увидит сразу.";
   } else {
     emptyTitle.textContent = "Всё куплено!";
-    emptyText.textContent = "Коты довольны 😺";
+    emptyText.textContent = happyText;
   }
 
   footerEl.hidden = total === 0;
@@ -949,6 +1010,8 @@ function connectList(code) {
   }
 
   localStorage.setItem(LIST_KEY, listCode);
+  applyListProfile(listCode);
+  renderCategoryBar();
   setSyncStatus("wait");
 
   if (unsubscribe) unsubscribe();
@@ -1057,6 +1120,14 @@ if ("serviceWorker" in navigator) {
 }
 
 initTheme();
+initSize();
+
+$("sizeBtn").addEventListener("click", openSizeSheet);
+$("sizeCloseBtn").addEventListener("click", closeSizeSheet);
+$("sizeSheet").addEventListener("click", (e) => { if (e.target.id === "sizeSheet") closeSizeSheet(); });
+document.querySelectorAll("[data-size-pick]").forEach((b) => {
+  b.addEventListener("click", () => applySize(b.dataset.sizePick));
+});
 
 const configModule = await loadConfig();
 

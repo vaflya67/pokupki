@@ -50,11 +50,12 @@
           <div class="sync-bar">
             <span class="sync-dot" id="syncDot" title="Статус"></span>
             <span class="sync-code" id="listCodeLabel"></span>
+            <span class="sync-note" id="syncNote"></span>
           </div>
           <div class="band__btns">
             <button type="button" class="sync-share" id="shareBtn">Поделиться</button>
             <button type="button" class="theme-btn" id="notifyBtn" aria-label="Уведомления">🔕</button>
-            <button type="button" class="theme-btn" id="themeBtn" aria-label="Сменить тему">🌙</button>
+            <button type="button" class="theme-btn size-btn" id="sizeBtn" aria-label="Размер шрифта">Аа</button>
           </div>
         </div>
         <div class="ring" aria-live="polite">
@@ -117,6 +118,17 @@
       <p class="sheet__status" id="pushStatus"></p>
       <button type="button" class="sheet__btn sheet__btn--danger" id="notifyOffBtn">Выключить уведомления</button>
       <button type="button" class="sheet__btn" id="sheetCloseBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sizeSheet" hidden>
+    <div class="sheet__card">
+      <h3 class="sheet__title">Размер шрифта и тема</h3>
+      <button type="button" class="sheet__btn size-pick" data-size-pick="m"><span style="font-size:1rem">Аа</span> Обычный</button>
+      <button type="button" class="sheet__btn size-pick" data-size-pick="l"><span style="font-size:1.3rem">Аа</span> Крупный</button>
+      <button type="button" class="sheet__btn size-pick" data-size-pick="xl"><span style="font-size:1.6rem">Аа</span> Очень крупный</button>
+      <button type="button" class="sheet__btn size-pick" id="themeBtn" aria-label="Сменить тему">🌙</button>
+      <button type="button" class="sheet__btn sheet__btn--primary" id="sizeCloseBtn">Готово</button>
     </div>
   </div>
 
