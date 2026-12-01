@@ -1,4 +1,4 @@
-const CACHE = "spisok-pokupok-v11";
+const CACHE = "spisok-pokupok-v12";
 const LIBS = "spisok-pokupok-libs-v1"; // библиотеки с адресом версии — не меняются
 const FB = "https://www.gstatic.com/firebasejs/10.12.0/";
 const LIB_ASSETS = [

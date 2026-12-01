@@ -124,9 +124,17 @@
   <div class="sheet" id="sizeSheet" hidden>
     <div class="sheet__card">
       <h3 class="sheet__title">Размер шрифта и тема</h3>
-      <button type="button" class="sheet__btn size-pick" data-size-pick="m"><span style="font-size:1rem">Аа</span> Обычный</button>
-      <button type="button" class="sheet__btn size-pick" data-size-pick="l"><span style="font-size:1.3rem">Аа</span> Крупный</button>
-      <button type="button" class="sheet__btn size-pick" data-size-pick="xl"><span style="font-size:1.6rem">Аа</span> Очень крупный</button>
+      <div class="size-slider">
+        <div class="size-slider__head">
+          <span class="size-slider__sample">Молоко, хлеб</span>
+          <b class="size-slider__val" id="sizeVal">0%</b>
+        </div>
+        <div class="size-slider__row">
+          <span class="size-slider__a size-slider__a--s">А</span>
+          <input type="range" id="sizeRange" min="0" max="100" step="5" value="0" aria-label="Размер шрифта" />
+          <span class="size-slider__a size-slider__a--l">А</span>
+        </div>
+      </div>
       <button type="button" class="sheet__btn size-pick" id="themeBtn" aria-label="Сменить тему">🌙</button>
       <button type="button" class="sheet__btn sheet__btn--primary" id="sizeCloseBtn">Готово</button>
     </div>

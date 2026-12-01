@@ -1310,34 +1310,60 @@ html[data-theme="dark"] {
 .add-form__btn { width: 50px; height: 50px; border-radius: 18px; }
 
 /* =====================================================
-   Размер шрифта (кнопка «Аа»): обычный / крупный / очень крупный.
-   Все шрифты в rem — растут от размера html. Кнопки и галочки
-   увеличиваем отдельно, чтобы было легче попадать пальцем.
+   Размер шрифта — ползунок в меню «Аа» (0–100% → масштаб 1…1.4).
+   Шрифты в rem растут от размера html (ставится из app.js),
+   кнопки и галочки — через --s, чтобы росли вместе с текстом.
    ===================================================== */
-html[data-size="l"] { font-size: 118%; }
-html[data-size="xl"] { font-size: 136%; }
+:root { --s: 1; }
 
 .band .size-btn { font-weight: 900; font-size: 0.95rem; color: #fff; font-family: inherit; }
 .band__btns { flex-wrap: wrap; }
 .sync-note { margin-left: 6px; font-size: 0.75rem; font-weight: 700; color: #ffd98a; }
 
 .size-pick { display: flex; align-items: center; gap: 12px; text-align: left; }
-.size-pick span { font-weight: 900; width: 64px; flex-shrink: 0; }
-.size-pick--on { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.size-pick span { width: 40px; flex-shrink: 0; }
 
-html[data-size="l"] .check { width: 36px; height: 36px; font-size: 1.05rem; border-width: 3px; }
-html[data-size="xl"] .check { width: 44px; height: 44px; font-size: 1.2rem; border-width: 3.5px; }
-html[data-size="l"] .row__panel { min-height: 68px; gap: 14px; }
-html[data-size="xl"] .row__panel { min-height: 80px; gap: 16px; padding-left: 16px; }
-html[data-size="l"] .stepper__btn { width: 44px; height: 44px; }
-html[data-size="xl"] .stepper__btn { width: 52px; height: 52px; }
-html[data-size="l"] .band .theme-btn,
-html[data-size="l"] .band .sync-share { min-height: 46px; }
-html[data-size="l"] .band .theme-btn { width: 46px; height: 46px; }
-html[data-size="xl"] .band .theme-btn,
-html[data-size="xl"] .band .sync-share { min-height: 52px; }
-html[data-size="xl"] .band .theme-btn { width: 52px; height: 52px; }
-html[data-size="l"] .add-form__btn { width: 62px; height: 62px; }
-html[data-size="xl"] .add-form__btn { width: 70px; height: 70px; }
-html[data-size="l"] .row__bg-icon { width: 36px; height: 36px; }
-html[data-size="xl"] .row__bg-icon { width: 42px; height: 42px; }
+.size-slider { background: var(--surface-2); border-radius: 16px; padding: 14px 16px 12px; margin-bottom: 10px; }
+.size-slider__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.size-slider__sample { font-weight: 800; font-size: 1.05rem; }
+.size-slider__val { font-size: 0.9rem; color: var(--accent); white-space: nowrap; }
+.size-slider__row { display: flex; align-items: center; gap: 12px; }
+.size-slider__a { font-weight: 900; line-height: 1; color: var(--text-muted); }
+.size-slider__a--s { font-size: 14px; }
+.size-slider__a--l { font-size: 26px; }
+#sizeRange {
+  --fill: 0%;
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: none;
+}
+#sizeRange::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(to right, var(--accent) var(--fill), color-mix(in srgb, var(--text-muted) 30%, transparent) var(--fill));
+}
+#sizeRange::-moz-range-track { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--text-muted) 30%, transparent); }
+#sizeRange::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--accent); }
+#sizeRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px; height: 30px; margin-top: -11px;
+  border-radius: 50%; background: #fff;
+  border: 3px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+#sizeRange::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  border: 3px solid var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+html[data-big="1"] .check { width: calc(28px * var(--s)); height: calc(28px * var(--s)); border-width: calc(2.5px * var(--s)); }
+html[data-big="1"] .row__panel { min-height: calc(56px * var(--s)); gap: calc(12px * var(--s)); }
+html[data-big="1"] .stepper__btn { width: calc(36px * var(--s)); height: calc(36px * var(--s)); }
+html[data-big="1"] .band .theme-btn { width: calc(40px * var(--s)); height: calc(40px * var(--s)); }
+html[data-big="1"] .band .sync-share { min-height: calc(40px * var(--s)); }
+html[data-big="1"] .add-form__btn { width: calc(50px * var(--s)); height: calc(50px * var(--s)); }
+html[data-big="1"] .row__bg-icon { width: calc(30px * var(--s)); height: calc(30px * var(--s)); }

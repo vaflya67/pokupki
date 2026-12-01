@@ -261,24 +261,35 @@ function setSyncStatus(status) {
 
 /* ---------- размер шрифта ---------- */
 
-const SIZES = [
-  { id: "m", label: "Обычный" },
-  { id: "l", label: "Крупный" },
-  { id: "xl", label: "Очень крупный" },
-];
+// Ползунок 0–100%: 0 — обычный размер, 100 — умеренно крупный (×1.4)
+const SIZE_MAX_SCALE = 1.4;
+const OLD_SIZES = { m: 0, l: 45, xl: 90 }; // перенос старой настройки «Аа»
 
-function applySize(id) {
-  if (!SIZES.some((x) => x.id === id)) id = "m";
-  document.documentElement.dataset.size = id;
-  localStorage.setItem(SIZE_KEY, id);
-  document.querySelectorAll("[data-size-pick]").forEach((b) => {
-    b.classList.toggle("size-pick--on", b.dataset.sizePick === id);
-  });
+function readSize() {
+  const raw = localStorage.getItem(SIZE_KEY);
+  if (raw in OLD_SIZES) return OLD_SIZES[raw];
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
+}
+
+function applySize(pct, save = true) {
+  pct = Math.min(100, Math.max(0, Math.round(Number(pct) || 0)));
+  const scale = 1 + (SIZE_MAX_SCALE - 1) * (pct / 100);
+  const root = document.documentElement;
+  root.style.setProperty("--s", scale.toFixed(3));
+  root.style.fontSize = (scale * 100).toFixed(1) + "%";
+  root.dataset.big = pct > 0 ? "1" : "0";
+  const range = $("sizeRange");
+  if (range && Number(range.value) !== pct) range.value = pct;
+  if (range) range.style.setProperty("--fill", pct + "%");
+  const val = $("sizeVal");
+  if (val) val.textContent = pct === 0 ? "Обычный" : pct + "%";
+  if (save) localStorage.setItem(SIZE_KEY, String(pct));
   syncBottomPadding();
 }
 
 function initSize() {
-  applySize(localStorage.getItem(SIZE_KEY) || "m");
+  applySize(readSize());
 }
 
 function openSizeSheet() {
@@ -1125,9 +1136,7 @@ initSize();
 $("sizeBtn").addEventListener("click", openSizeSheet);
 $("sizeCloseBtn").addEventListener("click", closeSizeSheet);
 $("sizeSheet").addEventListener("click", (e) => { if (e.target.id === "sizeSheet") closeSizeSheet(); });
-document.querySelectorAll("[data-size-pick]").forEach((b) => {
-  b.addEventListener("click", () => applySize(b.dataset.sizePick));
-});
+$("sizeRange").addEventListener("input", (e) => applySize(e.target.value));
 
 const configModule = await loadConfig();
 
