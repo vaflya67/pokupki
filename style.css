@@ -1367,3 +1367,15 @@ html[data-big="1"] .band .theme-btn { width: calc(40px * var(--s)); height: calc
 html[data-big="1"] .band .sync-share { min-height: calc(40px * var(--s)); }
 html[data-big="1"] .add-form__btn { width: calc(50px * var(--s)); height: calc(50px * var(--s)); }
 html[data-big="1"] .row__bg-icon { width: calc(30px * var(--s)); height: calc(30px * var(--s)); }
+
+/* Окно «Что нового» — крупно и просто */
+.news__title { font-size: 1.5rem; margin-bottom: 14px; }
+.news__item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+.news__item[hidden] { display: none; }
+.news__item p { margin: 0; font-size: 1.1rem; line-height: 1.4; }
+.news__icon {
+  flex-shrink: 0; width: 48px; height: 48px; border-radius: 14px;
+  display: grid; place-items: center; font-size: 1.4rem; font-weight: 900;
+  background: var(--surface-2); color: var(--accent);
+}
+.news .sheet__btn { font-size: 1.1rem; min-height: 54px; }

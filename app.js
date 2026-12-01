@@ -27,6 +27,8 @@ const DEVICE_KEY = "spisok-pokupok-device";
 const NAME_KEY = "spisok-pokupok-name";
 const NOTIFY_KEY = "spisok-pokupok-notify";
 const SIZE_KEY = "spisok-pokupok-size";
+const NEWS_KEY = "spisok-pokupok-news";
+const NEWS_VERSION = "2026-12-01"; // поменять — и окно «Что нового» покажется снова
 const VAPID_KEY = "BClrRmY3AimUoMbbK5kAmafUVEe_2HuXcMH4TC40raMJ_yoYwIAAh77UQOsL-pN5u8SBup2Np-uSUjie1U1skeQ";
 const SWIPE_THRESHOLD = 80;
 const ANIM_MS = 260;
@@ -1004,6 +1006,22 @@ notifyBtn?.addEventListener("click", () => {
   else enableNotifications();
 });
 
+/* ---------- «Что нового» — один раз после обновления ---------- */
+
+function closeNews() {
+  localStorage.setItem(NEWS_KEY, NEWS_VERSION);
+  $("newsSheet").hidden = true;
+}
+
+function maybeShowNews() {
+  if (localStorage.getItem(NEWS_KEY) === NEWS_VERSION) return;
+  $("newsPets").hidden = !PETS_LISTS.includes(listCode);
+  setTimeout(() => { $("newsSheet").hidden = false; }, 600);
+}
+
+$("newsOkBtn").addEventListener("click", closeNews);
+$("newsSizeBtn").addEventListener("click", () => { closeNews(); openSizeSheet(); });
+
 function showApp() {
   joinOverlay.hidden = true;
   appEl.hidden = false;
@@ -1011,6 +1029,7 @@ function showApp() {
   history.replaceState(null, "", getShareUrl(listCode));
   render();
   syncBottomPadding();
+  maybeShowNews();
 }
 
 function connectList(code) {
